@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Builder Plan — Christian Hales</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@400;500&display=swap');
+
+    :root {
+      --bg:        #F5EFE0;
+      --surface:   #FDFAF4;
+      --surface2:  #EDE6D6;
+      --border:    #D9CFC0;
+      --text:      #1A1A1A;
+      --text-sub:  #5A4F3E;
+      --muted:     #5A4F3E;
+      --coral:     #D94F3D;
+      --gold:      #F2B830;
+      --forest:    #3A6B4A;
+      --ocean:     #2E5F8A;
+      --yellow:    #8B6014;
+      --red:       #D94F3D;
+      --green:     #3A6B4A;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', 'Inter', system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    a { color: var(--ocean); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Nav */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 32px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-wordmark {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--text-sub);
+    }
+    .nav-links a { color: var(--text-sub); }
+    .nav-links a:hover { color: var(--coral); text-decoration: none; }
+
+    /* Page wrap */
+    .page-wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+    @media (max-width: 768px) { .page-wrap { padding: 0 20px; } }
+
+    /* Eyebrow */
+    .eyebrow {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .13em;
+      color: var(--text-sub);
+      margin-bottom: 12px;
+    }
+
+    /* Hero */
+    .hero {
+      background: var(--bg);
+      padding: 96px 32px 80px;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(52px, 8vw, 88px);
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.05;
+      margin-bottom: 20px;
+    }
+    .hero-goal {
+      font-size: 18px;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+    }
+    .hero-goal strong { color: var(--coral); font-weight: 500; }
+    .hero-date {
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: .04em;
+    }
+
+    /* Section rhythm */
+    .section-bg    { background: var(--bg);       padding: 72px 0; }
+    .section-muted { background: var(--surface2); padding: 72px 0; }
+
+    .section-header { margin-bottom: 44px; }
+    .section-header h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.15;
+      margin-bottom: 0;
+    }
+    .section-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 0 0 48px;
+    }
+
+    /* Time summary cards */
+    .insight-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+    @media (max-width: 800px) { .insight-grid { grid-template-columns: 1fr; } }
+
+    .insight-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 24px 22px;
+    }
+    .insight-num {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 44px;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .insight-label {
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--text-sub);
+      margin-bottom: 10px;
+    }
+    .insight-body { font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .insight-body strong { color: var(--text); }
+
+    .audit-link {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ocean);
+    }
+    .audit-link:hover { text-decoration: underline; }
+
+    /* Build cards */
+    .build-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+    .build-card:last-child { margin-bottom: 0; }
+    .build-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .build-rank {
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+    .build-outcome {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .build-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .build-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 680px) { .build-body { grid-template-columns: 1fr; } }
+    .col-label {
+      font-size: 10px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+    .col-body { font-size: 13px; color: var(--muted); line-height: 1.65; }
+    .col-body strong { color: var(--text); }
+    .build-footer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Pills & badges */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 11px;
+      border-radius: 2px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+    .pill-quick  { background: rgba(58,107,74,.1);  color: var(--forest); border: 1px solid rgba(58,107,74,.25); }
+    .pill-medium { background: rgba(139,96,20,.1);  color: var(--yellow); border: 1px solid rgba(139,96,20,.25); }
+    .pill-big    { background: rgba(217,79,61,.1);  color: var(--red);    border: 1px solid rgba(217,79,61,.25); }
+    .pill-reclaim {
+      background: var(--coral);
+      color: #fff;
+    }
+    .pill-status {
+      background: var(--surface2);
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+    }
+
+    /* Sprint system cards */
+    .sprint-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    @media (max-width: 900px) { .sprint-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px)  { .sprint-grid { grid-template-columns: 1fr; } }
+
+    .sprint-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 24px;
+      opacity: .55;
+    }
+    .sprint-label {
+      font-size: 10px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+    }
+    .sprint-name {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+      margin-bottom: 12px;
+    }
+    .sprint-coming {
+      font-size: 12px;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    /* Footer */
+    .footer-bar {
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      padding: 22px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Nav -->
+  <nav>
+    <span class="nav-wordmark">AI Builder Portfolio</span>
+    <div class="nav-links">
+      <a href="#time">Time Audit</a>
+      <a href="#build">What I'm Building</a>
+      <a href="#system">My System</a>
+      <a href="time-audit.html">Full Audit →</a>
+    </div>
+  </nav>
+
+  <!-- ═══ SECTION 1 · HEADER ═══ -->
+  <div class="hero page-wrap">
+    <p class="eyebrow">AI Builder Automation Portfolio · Sprint 1</p>
+    <h1>Christian Hales</h1>
+    <p class="hero-goal">#1 Goal: <strong>Build the AI Builder Program</strong></p>
+    <p class="hero-date">May 6, 2026</p>
+  </div>
+
+  <!-- ═══ SECTION 2 · TIME SUMMARY ═══ -->
+  <div class="section-muted" id="time">
+    <div class="page-wrap">
+      <div class="section-header">
+        <p class="eyebrow">What I learned</p>
+        <h2>Time Reality</h2>
+      </div>
+      <hr class="section-divider" />
+
+      <div class="insight-grid">
+
+        <div class="insight-card">
+          <div class="insight-num" style="color:var(--ocean);">60%</div>
+          <div class="insight-label">of browser time is HubSpot</div>
+          <p class="insight-body">
+            <strong>2,549 visits in 14 weekdays</strong> — nearly 4× the next tool.
+            The execution layer for everything AIBP is in place.
+            The automation is not. High repetition: per-cohort email setup,
+            individual test sends, workflow debugging, per-question support.
+          </p>
+        </div>
+
+        <div class="insight-card">
+          <div class="insight-num" style="color:var(--red);">Manual</div>
+          <div class="insight-label">AIBP ops at every step</div>
+          <p class="insight-body">
+            Every session: chase recording from Cam → update HubSpot template → DM Kristen/Nick for approval → send.
+            Gmail logged <strong>10+ test sends in 30 days</strong> of the same templates.
+            This isn't a one-time setup cost — it's the recurring price of each cohort.
+          </p>
+        </div>
+
+        <div class="insight-card">
+          <div class="insight-num" style="color:var(--forest);">17.8h</div>
+          <div class="insight-label">of building time, hidden</div>
+          <p class="insight-body">
+            Browser data showed Claude.ai at 0.8% of visits. Reality:
+            <strong>Claude desktop (5.2h) + Ghostty/Claude Code (12.6h)</strong> =
+            more time than Slack, more than Zoom. Building is happening.
+            It's buried under reactive load — not absent.
+          </p>
+        </div>
+
+      </div>
+
+      <p style="font-size:13px; color:var(--muted);">
+        Full data: <a class="audit-link" href="time-audit.html">Full Time Audit →</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- ═══ SECTION 3 · WHAT I'M BUILDING ═══ -->
+  <div class="section-bg" id="build">
+    <div class="page-wrap">
+      <div class="section-header">
+        <p class="eyebrow">Sprint 1 · Sorted by hours reclaimed × AIBP alignment</p>
+        <h2>What I'm Building</h2>
+      </div>
+      <hr class="section-divider" />
+
+      <!-- #1 -->
+      <div class="build-card">
+        <div class="build-header">
+          <div>
+            <div class="build-rank">#1 · Highest Impact</div>
+            <div class="build-outcome">AIBP session reminders send themselves — zero manual HubSpot setup per cohort</div>
+          </div>
+          <div class="build-tags">
+            <span class="pill pill-medium">Medium lift</span>
+            <span class="pill pill-reclaim">3–4h / week</span>
+          </div>
+        </div>
+        <div class="build-body">
+          <div>
+            <p class="col-label">Today</p>
+            <p class="col-body">
+              For every cohort, manually set up HubSpot reminder emails (T-7, T-1hr),
+              run test sends via DM, wait for approval from Kristen/Nick, then send.
+              Repeats every session, every cohort. Gmail: 10+ test-send emails in 30 days.
+            </p>
+          </div>
+          <div>
+            <p class="col-label">Automated</p>
+            <p class="col-body">
+              <strong>Trigger:</strong> new cohort enrolls →
+              <strong>n8n/HubSpot:</strong> pulls session dates, Zoom links, cohort tier →
+              <strong>Output:</strong> T-7 and T-1hr emails scheduled automatically.
+              Review the template once, not each send.
+            </p>
+          </div>
+        </div>
+        <div class="build-footer">
+          <span class="pill pill-status">Not started</span>
+        </div>
+      </div>
+
+      <!-- #2 -->
+      <div class="build-card">
+        <div class="build-header">
+          <div>
+            <div class="build-rank">#2 · Quick Win</div>
+            <div class="build-outcome">Post-session emails go out without chasing anyone for a recording link</div>
+          </div>
+          <div class="build-tags">
+            <span class="pill pill-quick">Quick win</span>
+            <span class="pill pill-reclaim">1–2h / week</span>
+          </div>
+        </div>
+        <div class="build-body">
+          <div>
+            <p class="col-label">Today</p>
+            <p class="col-body">
+              After every AIBP session: DM Cam for the recording link → get the link →
+              manually update the post-session email in HubSpot → test send → send to cohort.
+              Slack shows this loop firing across multiple sessions every week.
+            </p>
+          </div>
+          <div>
+            <p class="col-label">Automated</p>
+            <p class="col-body">
+              <strong>Trigger:</strong> TA submits recording link via Typeform or Slack bot →
+              <strong>n8n:</strong> injects link into pre-built HubSpot template →
+              <strong>Output:</strong> email sends automatically. Out of the loop unless the TA doesn't submit.
+            </p>
+          </div>
+        </div>
+        <div class="build-footer">
+          <span class="pill pill-status">Not started</span>
+        </div>
+      </div>
+
+      <!-- #3 -->
+      <div class="build-card">
+        <div class="build-header">
+          <div>
+            <div class="build-rank">#3 · Big Build</div>
+            <div class="build-outcome">New cohort onboarding is fully hands-off from enrollment to welcome email</div>
+          </div>
+          <div class="build-tags">
+            <span class="pill pill-big">Big build</span>
+            <span class="pill pill-reclaim">2–3h / cohort</span>
+          </div>
+        </div>
+        <div class="build-body">
+          <div>
+            <p class="col-label">Today</p>
+            <p class="col-body">
+              Each new cohort intake: update cohort schedule fields, session links, and timezone
+              content in HubSpot templates before sending. Gmail shows repeated test sends of
+              AIBP L1/L2/L3 welcome emails with manual recipient adjustments.
+            </p>
+          </div>
+          <div>
+            <p class="col-label">Automated</p>
+            <p class="col-body">
+              <strong>Trigger:</strong> enrollment confirmed →
+              <strong>HubSpot workflow:</strong> pulls cohort tier (L1/L2/L3), session dates, Zoom links, timezone →
+              merges into welcome template →
+              <strong>Output:</strong> sends automatically. Review the template quarterly, not per-cohort.
+            </p>
+          </div>
+        </div>
+        <div class="build-footer">
+          <span class="pill pill-status">Not started</span>
+        </div>
+      </div>
+
+      <!-- #4 -->
+      <div class="build-card">
+        <div class="build-header">
+          <div>
+            <div class="build-rank">#4 · Quick Win</div>
+            <div class="build-outcome">AI newsletter digest lands in one place daily — no tab-hopping through 7 separate emails</div>
+          </div>
+          <div class="build-tags">
+            <span class="pill pill-quick">Quick win</span>
+            <span class="pill pill-reclaim">30–60 min / day</span>
+          </div>
+        </div>
+        <div class="build-body">
+          <div>
+            <p class="col-label">Today</p>
+            <p class="col-body">
+              Gmail receives 5–7 AI newsletters daily (TLDR, Neuron, AI Report, Rundown,
+              Ben's Bites, Substack digests). Each opened separately.
+              Relevant to AIBP curriculum, but the format demands individual attention.
+            </p>
+          </div>
+          <div>
+            <p class="col-label">Automated</p>
+            <p class="col-body">
+              <strong>Trigger:</strong> daily at 8am →
+              <strong>Agent:</strong> reads all newsletters received yesterday, extracts 3 most relevant items for AIBP/lifecycle →
+              <strong>Output:</strong> single Slack DM with bullets + source links. Unsubscribe from the raw feeds.
+            </p>
+          </div>
+        </div>
+        <div class="build-footer">
+          <span class="pill pill-status">Not started</span>
+        </div>
+      </div>
+
+      <!-- #5 -->
+      <div class="build-card">
+        <div class="build-header">
+          <div>
+            <div class="build-rank">#5 · Medium Lift</div>
+            <div class="build-outcome">Teammates get HubSpot answers without DMing me</div>
+          </div>
+          <div class="build-tags">
+            <span class="pill pill-medium">Medium lift</span>
+            <span class="pill pill-reclaim">1–2h / week</span>
+          </div>
+        </div>
+        <div class="build-body">
+          <div>
+            <p class="col-label">Today</p>
+            <p class="col-body">
+              Maddy, Spencer, Jiashuo each DM for HubSpot questions — transactional email locations,
+              B2B suppression logic, email trigger setup. Every question lands with me.
+              The team has no self-serve option.
+            </p>
+          </div>
+          <div>
+            <p class="col-label">Automated</p>
+            <p class="col-body">
+              <strong>Trigger:</strong> teammate posts in #hubspot-help →
+              <strong>Claude-powered Slack bot:</strong> answers from curated knowledge base →
+              <strong>Escalate:</strong> novel questions bubble up only. Answers are logged to grow the KB over time.
+            </p>
+          </div>
+        </div>
+        <div class="build-footer">
+          <span class="pill pill-status">Not started</span>
+        </div>
+      </div>
+
+      <!-- #6 -->
+      <div class="build-card">
+        <div class="build-header">
+          <div>
+            <div class="build-rank">#6 · Quick Win (in progress)</div>
+            <div class="build-outcome">B2B contact suppression runs automatically — no manual workflow debugging</div>
+          </div>
+          <div class="build-tags">
+            <span class="pill pill-quick">Quick win</span>
+            <span class="pill pill-reclaim">~1h / week</span>
+          </div>
+        </div>
+        <div class="build-body">
+          <div>
+            <p class="col-label">Today</p>
+            <p class="col-body">
+              Spencer asks to suppress HBS B2B contacts from marketing emails.
+              Manually configure HubSpot deal-type properties, explain logic to the team.
+              This week's Slack thread: 15+ messages. Still being resolved.
+            </p>
+          </div>
+          <div>
+            <p class="col-label">Automated</p>
+            <p class="col-body">
+              <strong>Already in progress in n8n.</strong>
+              Complete: when deal_type = B2B → auto-set suppression flag → sync to HubSpot contact →
+              no human step. Document the logic so the team doesn't need to ask.
+            </p>
+          </div>
+        </div>
+        <div class="build-footer">
+          <span class="pill pill-status">Not started</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══ SECTION 4 · MY SYSTEM ═══ -->
+  <div class="section-muted" id="system">
+    <div class="page-wrap">
+      <div class="section-header">
+        <p class="eyebrow">The Roadmap</p>
+        <h2>My System</h2>
+      </div>
+      <hr class="section-divider" />
+
+      <div class="sprint-grid">
+
+        <div class="sprint-card">
+          <div class="sprint-label">Sprint 2</div>
+          <div class="sprint-name">Daily Advisor Agent + Deployed Roadmap Dashboard</div>
+          <p class="sprint-coming">Coming in Sprint 2</p>
+        </div>
+
+        <div class="sprint-card">
+          <div class="sprint-label">Sprint 3</div>
+          <div class="sprint-name">Automated n8n or Claude Routines Workflow</div>
+          <p class="sprint-coming">Coming in Sprint 3</p>
+        </div>
+
+        <div class="sprint-card">
+          <div class="sprint-label">Sprint 4</div>
+          <div class="sprint-name">Knowledge Wiki Context System</div>
+          <p class="sprint-coming">Coming in Sprint 4</p>
+        </div>
+
+        <div class="sprint-card">
+          <div class="sprint-label">Sprint 5</div>
+          <div class="sprint-name">Custom Agentic Workflow</div>
+          <p class="sprint-coming">Coming in Sprint 5</p>
+        </div>
+
+        <div class="sprint-card">
+          <div class="sprint-label">Sprint 6</div>
+          <div class="sprint-name">Eval System — Tested and Documented</div>
+          <p class="sprint-coming">Coming in Sprint 6</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer class="footer-bar">
+    <span>AI Builder Automation Portfolio — May 6, 2026 | Built in L2</span>
+    <span style="font-size:11px;">Draft · Generated with Claude Code</span>
+  </footer>
+
+</body>
+</html>

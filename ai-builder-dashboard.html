@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Automation Roadmap — Christian Hales</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@400;500&display=swap');
+
+    :root {
+      --bg:        #F5EFE0;
+      --surface:   #FDFAF4;
+      --surface2:  #EDE6D6;
+      --border:    #D9CFC0;
+      --text:      #1A1A1A;
+      --text-sub:  #5A4F3E;
+      --muted:     #5A4F3E;
+      --coral:     #D94F3D;
+      --gold:      #F2B830;
+      --forest:    #3A6B4A;
+      --ocean:     #2E5F8A;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', 'Inter', system-ui, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ── Nav ── */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 32px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+    }
+    .nav-wordmark {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .nav-meta {
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .nav-meta a {
+      color: var(--text-sub);
+      text-decoration: none;
+    }
+    .nav-meta a:hover { color: var(--coral); }
+    .reset-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 4px 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: border-color .15s, color .15s;
+    }
+    .reset-btn:hover { border-color: var(--coral); color: var(--coral); }
+
+    /* ── Page header ── */
+    .page-header {
+      padding: 40px 32px 28px;
+      flex-shrink: 0;
+    }
+    .page-eyebrow {
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .13em;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+    }
+    .page-header h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    /* ── Board ── */
+    .board-wrap {
+      flex: 1;
+      overflow-x: auto;
+      padding: 0 32px 40px;
+    }
+    .board {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      min-width: max-content;
+    }
+
+    /* ── Column ── */
+    .kanban-col {
+      width: 300px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .col-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 0 12px;
+      margin-bottom: 0;
+    }
+    .col-label {
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .13em;
+      color: var(--text-sub);
+    }
+    .col-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 2px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--surface2);
+      color: var(--text-sub);
+    }
+
+    .col-body {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 12px;
+      min-height: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: background .15s, border-color .15s;
+    }
+    .col-body.drag-over {
+      border-color: var(--ocean);
+      background: rgba(46,95,138,.05);
+    }
+
+    /* Suggested column — muted, dashed */
+    .kanban-col[data-col="suggested"] .col-body {
+      background: var(--surface2);
+      border: 1.5px dashed var(--border);
+    }
+    .kanban-col[data-col="suggested"] .col-body.drag-over {
+      border-color: var(--ocean);
+      border-style: dashed;
+    }
+    .kanban-col[data-col="suggested"] .col-label {
+      color: #9A8E80;
+    }
+    .kanban-col[data-col="suggested"] .col-count {
+      background: var(--border);
+      color: #9A8E80;
+    }
+
+    /* Column accent lines */
+    .kanban-col[data-col="in-progress"] .col-body {
+      border-top: 2px solid var(--ocean);
+    }
+    .kanban-col[data-col="done"] .col-body {
+      border-top: 2px solid var(--forest);
+    }
+    .kanban-col[data-col="to-build"] .col-body {
+      border-top: 2px solid var(--gold);
+    }
+
+    /* Empty state */
+    .col-empty {
+      font-size: 12px;
+      color: #B5A897;
+      text-align: center;
+      padding: 32px 12px;
+      font-style: italic;
+      pointer-events: none;
+      user-select: none;
+    }
+    .kanban-col[data-col="suggested"] .col-empty {
+      color: #A89B8C;
+    }
+
+    /* ── Cards ── */
+    .kanban-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 13px 14px;
+      cursor: grab;
+      user-select: none;
+      transition: box-shadow .15s, opacity .15s, transform .1s;
+      position: relative;
+    }
+    .kanban-card:active { cursor: grabbing; }
+    .kanban-card.dragging {
+      opacity: .4;
+      transform: scale(.98);
+    }
+    .kanban-card:hover {
+      box-shadow: 0 2px 8px rgba(26,26,26,.08);
+    }
+
+    /* Priority left border */
+    .kanban-card[data-priority="high"]   { border-left: 3px solid var(--coral); }
+    .kanban-card[data-priority="medium"] { border-left: 3px solid var(--gold); }
+    .kanban-card[data-priority="low"]    { border-left: 3px solid var(--border); }
+
+    /* Suggested-column cards inherit muted style */
+    .kanban-col[data-col="suggested"] .kanban-card {
+      background: var(--surface);
+      opacity: .75;
+    }
+
+    /* Done-column cards get a checkmark feel */
+    .kanban-col[data-col="done"] .kanban-card {
+      opacity: .8;
+    }
+    .kanban-col[data-col="done"] .card-name {
+      text-decoration: line-through;
+      text-decoration-color: var(--border);
+    }
+
+    .card-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 5px;
+      line-height: 1.35;
+    }
+    .card-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .priority-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 2px;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+    }
+    .priority-high   { background: rgba(217,79,61,.1);  color: var(--coral);  border: 1px solid rgba(217,79,61,.2); }
+    .priority-medium { background: rgba(242,184,48,.18); color: #8B6014;       border: 1px solid rgba(242,184,48,.4); }
+    .priority-low    { background: var(--surface2);      color: var(--text-sub); border: 1px solid var(--border); }
+
+    /* Drag placeholder insertion line */
+    .drag-placeholder {
+      height: 3px;
+      background: var(--ocean);
+      border-radius: 2px;
+      margin: 2px 0;
+      opacity: .6;
+      pointer-events: none;
+    }
+
+    /* ── Footer ── */
+    footer {
+      flex-shrink: 0;
+      padding: 16px 32px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-sub);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Nav -->
+  <nav>
+    <span class="nav-wordmark">AI Builder Portfolio</span>
+    <div class="nav-meta">
+      <a href="time-audit.html">Time Audit</a>
+      <a href="ai-builder-plan.html">Build Plan</a>
+      <button class="reset-btn" onclick="resetBoard()">Reset board</button>
+    </div>
+  </nav>
+
+  <!-- Page header -->
+  <div class="page-header">
+    <p class="page-eyebrow">AI Builder Automation Portfolio · Sprint 1</p>
+    <h1>Automation Roadmap</h1>
+  </div>
+
+  <!-- Board -->
+  <div class="board-wrap">
+    <div class="board" id="board">
+
+      <div class="kanban-col" data-col="suggested">
+        <div class="col-header">
+          <span class="col-label">Suggested</span>
+          <span class="col-count" id="count-suggested">0</span>
+        </div>
+        <div class="col-body" id="col-suggested" data-col="suggested"></div>
+      </div>
+
+      <div class="kanban-col" data-col="to-build">
+        <div class="col-header">
+          <span class="col-label">To Build</span>
+          <span class="col-count" id="count-to-build">0</span>
+        </div>
+        <div class="col-body" id="col-to-build" data-col="to-build"></div>
+      </div>
+
+      <div class="kanban-col" data-col="in-progress">
+        <div class="col-header">
+          <span class="col-label">In Progress</span>
+          <span class="col-count" id="count-in-progress">0</span>
+        </div>
+        <div class="col-body" id="col-in-progress" data-col="in-progress"></div>
+      </div>
+
+      <div class="kanban-col" data-col="done">
+        <div class="col-header">
+          <span class="col-label">Done</span>
+          <span class="col-count" id="count-done">0</span>
+        </div>
+        <div class="col-body" id="col-done" data-col="done"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <span>AI Builder Automation Portfolio — May 6, 2026 | Built in L2</span>
+    <span>Drag cards between columns. State persists in Airtable.</span>
+  </footer>
+
+  <!-- ═══ BUILD PLANS ═══ -->
+  <div style="padding: 32px 32px 48px; border-top: 1px solid var(--border);">
+    <div style="max-width: 860px;">
+      <p style="font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:.13em; color:var(--text-sub); margin-bottom:10px;">Build Plans</p>
+      <h2 style="font-family:'Playfair Display',Georgia,serif; font-size:clamp(22px,3vw,32px); font-weight:700; color:var(--text); margin-bottom:28px; line-height:1.15;">Scoped &amp; Ready to Build</h2>
+
+      <!-- Post-Session Email Automation -->
+      <div class="build-card" style="max-width:860px; margin-bottom:0;">
+        <div class="build-header">
+          <div>
+            <div class="build-rank">Post-Session Email Automation · Scoped May 6, 2026</div>
+            <div class="build-outcome">3 inputs → link-checked HubSpot draft in 15 minutes</div>
+          </div>
+          <div class="build-tags">
+            <span class="pill pill-quick">Quick win</span>
+            <span class="pill pill-reclaim">1–2h / week</span>
+          </div>
+        </div>
+        <div class="build-body" style="grid-template-columns: 1fr 1fr 1fr; margin-bottom:20px;">
+          <div>
+            <p class="col-label">Sub-build 1 · ~30 min</p>
+            <p class="col-body"><strong>Link validator.</strong> Script takes any URLs, tests each with a real HTTP request, returns PASS/FAIL + status code. Done = clean report pasteable into Slack.</p>
+          </div>
+          <div>
+            <p class="col-label">Sub-build 2 · ~1 hour</p>
+            <p class="col-body"><strong>Session content drafter.</strong> Claude reads slides URL + session metadata, outputs all 5 email sections. Feeds into existing <code>aibp-post-session-email</code> skill. Done = all sections populated, ready to push to HubSpot.</p>
+          </div>
+          <div>
+            <p class="col-label">Sub-build 3 · ~45 min</p>
+            <p class="col-body"><strong>Full flow.</strong> Wire 1 + 2 + existing email skill into one invocation. Done = 3 URLs in → reviewed, link-checked draft out. 15 min to send.</p>
+          </div>
+        </div>
+        <div class="build-footer" style="flex-direction:column; align-items:flex-start; gap:12px;">
+          <div>
+            <p class="col-label" style="margin-bottom:6px;">Starting prompt — paste into Claude Code</p>
+            <pre style="background:var(--surface2); border:1px solid var(--border); border-radius:4px; padding:14px 16px; font-size:12px; line-height:1.6; color:var(--text); overflow-x:auto; white-space:pre-wrap; margin:0;">Build a link validator script at /Users/christian/My-agents/check-links.py
+
+Takes URLs as command-line arguments. For each URL:
+1. Makes an HTTP GET request with a real browser User-Agent header
+2. Reports: URL · status code · PASS or FAIL
+3. FAIL conditions: non-200 status, connection error, timeout (5s), malformed URL
+4. Prints a summary: "X/Y links passed"
+
+Use concurrent requests (ThreadPoolExecutor, max 10 workers).
+Output clean enough to paste into Slack.</pre>
+          </div>
+          <div>
+            <p class="col-label" style="margin-bottom:6px;">Out of v1</p>
+            <p class="col-body" style="color:var(--text-sub);">Cam's recording edit · auto-sending · routing to Nick/Kristen · announcements content · HubSpot template selection</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ── Status ↔ column mapping ───────────────────────────────────────────
+    const COL_TO_STATUS = {
+      'suggested':   'Suggested',
+      'to-build':    'To Build',
+      'in-progress': 'In Progress',
+      'done':        'Done'
+    };
+    const STATUS_TO_COL = Object.fromEntries(
+      Object.entries(COL_TO_STATUS).map(([k, v]) => [v, k])
+    );
+
+    // ── Airtable API ──────────────────────────────────────────────────────
+    async function fetchRoadmap() {
+      const res = await fetch('/api/roadmap');
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to load roadmap');
+      return data.records;
+    }
+
+    async function patchStatus(recordId, status) {
+      const res = await fetch('/api/roadmap', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: recordId, status })
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        console.error('PATCH failed:', err);
+      }
+    }
+
+    // ── Rendering ─────────────────────────────────────────────────────────
+    function makeCard(record) {
+      const el = document.createElement('div');
+      el.className = 'kanban-card';
+      el.draggable = true;
+      el.dataset.id = record.id;
+      el.dataset.priority = record.priority;
+      el.innerHTML = `
+        <div class="card-name">${record.name}</div>
+        <div class="card-desc">${record.description}</div>
+        <div class="card-footer">
+          <span class="priority-badge priority-${record.priority}">${record.priority}</span>
+        </div>
+      `;
+      return el;
+    }
+
+    function renderBoard(records) {
+      const cols = { suggested: [], 'to-build': [], 'in-progress': [], done: [] };
+      records.forEach(r => {
+        const colId = STATUS_TO_COL[r.status] || 'to-build';
+        cols[colId].push(r);
+      });
+
+      Object.entries(cols).forEach(([colId, colRecords]) => {
+        const body = document.getElementById('col-' + colId);
+        body.innerHTML = '';
+        if (colRecords.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'col-empty';
+          empty.textContent = colId === 'suggested' ? 'Ideas from others land here' : 'Drop cards here';
+          body.appendChild(empty);
+        } else {
+          colRecords.forEach(r => body.appendChild(makeCard(r)));
+        }
+      });
+
+      updateCounts();
+      bindDrag();
+    }
+
+    function updateCounts() {
+      ['suggested', 'to-build', 'in-progress', 'done'].forEach(colId => {
+        const body = document.getElementById('col-' + colId);
+        const count = body.querySelectorAll('.kanban-card').length;
+        document.getElementById('count-' + colId).textContent = count;
+
+        const hasCards = count > 0;
+        let empty = body.querySelector('.col-empty');
+        if (hasCards && empty) {
+          empty.remove();
+        } else if (!hasCards && !empty) {
+          empty = document.createElement('div');
+          empty.className = 'col-empty';
+          const col = body.closest('.kanban-col');
+          empty.textContent = col && col.dataset.col === 'suggested'
+            ? 'Ideas from others land here'
+            : 'Drop cards here';
+          body.appendChild(empty);
+        }
+      });
+    }
+
+    function resetBoard() {
+      fetchRoadmap().then(renderBoard).catch(console.error);
+    }
+
+    // ── Drag and Drop ─────────────────────────────────────────────────────
+    let draggedCard = null;
+    let dragSourceCol = null;
+
+    function bindDrag() {
+      document.querySelectorAll('.kanban-card').forEach(card => {
+        card.addEventListener('dragstart', onDragStart);
+        card.addEventListener('dragend', onDragEnd);
+      });
+    }
+
+    function onDragStart(e) {
+      draggedCard = e.currentTarget;
+      dragSourceCol = draggedCard.closest('.col-body');
+      setTimeout(() => draggedCard.classList.add('dragging'), 0);
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', draggedCard.dataset.id);
+    }
+
+    function onDragEnd(e) {
+      if (draggedCard) draggedCard.classList.remove('dragging');
+      document.querySelectorAll('.col-body').forEach(col => col.classList.remove('drag-over'));
+      draggedCard = null;
+      dragSourceCol = null;
+      updateCounts();
+    }
+
+    document.querySelectorAll('.col-body').forEach(col => {
+      col.addEventListener('dragover', e => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        col.classList.add('drag-over');
+        if (!draggedCard) return;
+        const afterEl = getDragAfterElement(col, e.clientY);
+        if (afterEl == null) col.appendChild(draggedCard);
+        else col.insertBefore(draggedCard, afterEl);
+      });
+
+      col.addEventListener('dragleave', e => {
+        if (!col.contains(e.relatedTarget)) col.classList.remove('drag-over');
+      });
+
+      col.addEventListener('drop', e => {
+        e.preventDefault();
+        col.classList.remove('drag-over');
+
+        const newColId      = col.dataset.col;
+        const prevColId     = dragSourceCol ? dragSourceCol.dataset.col : null;
+        const droppingIntoDone = newColId === 'done';
+        const fromOutsideDone  = prevColId && prevColId !== 'done';
+        const card = draggedCard;
+
+        updateCounts();
+
+        // Persist to Airtable only if the column actually changed
+        if (card && prevColId !== newColId) {
+          patchStatus(card.dataset.id, COL_TO_STATUS[newColId]);
+        }
+
+        if (droppingIntoDone && fromOutsideDone && card) {
+          requestAnimationFrame(() => celebrateDone(card));
+        }
+      });
+    });
+
+    function getDragAfterElement(container, y) {
+      const elements = [...container.querySelectorAll('.kanban-card:not(.dragging)')];
+      return elements.reduce((closest, child) => {
+        const box = child.getBoundingClientRect();
+        const offset = y - box.top - box.height / 2;
+        if (offset < 0 && offset > closest.offset) return { offset, element: child };
+        return closest;
+      }, { offset: Number.NEGATIVE_INFINITY }).element;
+    }
+
+    // ── Celebration ───────────────────────────────────────────────────────
+    const PALETTE = ['#D94F3D', '#F2B830', '#3A6B4A', '#2E5F8A', '#9B59B6', '#E91E9A', '#00BCD4'];
+
+    function glowCard(card) {
+      card.animate([
+        { boxShadow: '0 0 0 0 rgba(58,107,74,0)' },
+        { boxShadow: '0 0 0 8px rgba(58,107,74,0.5), 0 0 22px rgba(58,107,74,0.25)' },
+        { boxShadow: '0 0 0 12px rgba(58,107,74,0.35), 0 0 30px rgba(58,107,74,0.15)' },
+        { boxShadow: '0 0 0 0 rgba(58,107,74,0)' }
+      ], { duration: 600, easing: 'ease-out' });
+    }
+
+    function fireConfetti(cx, cy) {
+      const count = 5;
+      const radii = ['50%', '2px', '50%', '2px', '50%'];
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement('div');
+        const size = 5 + Math.random() * 5;
+        p.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:${size}px;height:${size}px;` +
+          `background:${PALETTE[i % PALETTE.length]};border-radius:${radii[i]};` +
+          `pointer-events:none;z-index:9999;transform:translate(-50%,-50%);will-change:transform,opacity;`;
+        document.body.appendChild(p);
+        const angle = -Math.PI / 2 + (i / (count - 1) - 0.5) * (Math.PI * 1.4) + (Math.random() - 0.5) * 0.3;
+        const dist  = 60 + Math.random() * 50;
+        const tx = Math.cos(angle) * dist;
+        const ty = Math.sin(angle) * dist;
+        const rot = (Math.random() - 0.5) * 540;
+        p.animate([
+          { transform: 'translate(-50%,-50%) scale(1) rotate(0deg)', opacity: 1 },
+          { transform: `translate(calc(-50% + ${tx}px),calc(-50% + ${ty}px)) scale(0.15) rotate(${rot}deg)`, opacity: 0 }
+        ], {
+          duration: 750 + Math.random() * 150,
+          easing: 'cubic-bezier(.25,.46,.45,.94)',
+          fill: 'forwards'
+        }).onfinish = () => p.remove();
+      }
+    }
+
+    function fireRaveLights() {
+      const overlay = document.createElement('div');
+      overlay.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:9000;will-change:background,opacity;';
+      document.body.appendChild(overlay);
+      const colors = [
+        [217,79,61],[242,184,48],[58,107,74],[46,95,138],
+        [180,60,255],[255,30,120],[255,140,0],[0,200,200],
+        [255,230,50],[60,190,255],[200,50,50],[50,220,100]
+      ];
+      const total = 5000, flashMs = 120, start = performance.now();
+      function tick(now) {
+        const elapsed = now - start;
+        if (elapsed >= total) {
+          overlay.style.transition = 'opacity 0.7s ease';
+          overlay.style.opacity = '0';
+          setTimeout(() => overlay.remove(), 800);
+          return;
+        }
+        const [r, g, b] = colors[Math.floor(elapsed / flashMs) % colors.length];
+        const alpha = (0.06 + 0.11 * (0.5 + 0.5 * Math.sin((elapsed / 180) * Math.PI))).toFixed(3);
+        overlay.style.background = `rgba(${r},${g},${b},${alpha})`;
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function celebrateDone(card) {
+      glowCard(card);
+      const rect = card.getBoundingClientRect();
+      fireConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      fireRaveLights();
+    }
+
+    // ── Boot ─────────────────────────────────────────────────────────────
+    fetchRoadmap().then(renderBoard).catch(err => {
+      console.error('Roadmap load failed:', err);
+    });
+  </script>
+</body>
+</html>
