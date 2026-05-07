@@ -375,61 +375,6 @@
     <span>Drag cards between columns. State persists in Airtable.</span>
   </footer>
 
-  <!-- ═══ BUILD PLANS ═══ -->
-  <div style="padding: 32px 32px 48px; border-top: 1px solid var(--border);">
-    <div style="max-width: 860px;">
-      <p style="font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:.13em; color:var(--text-sub); margin-bottom:10px;">Build Plans</p>
-      <h2 style="font-family:'Playfair Display',Georgia,serif; font-size:clamp(22px,3vw,32px); font-weight:700; color:var(--text); margin-bottom:28px; line-height:1.15;">Scoped &amp; Ready to Build</h2>
-
-      <!-- Post-Session Email Automation -->
-      <div class="build-card" style="max-width:860px; margin-bottom:0;">
-        <div class="build-header">
-          <div>
-            <div class="build-rank">Post-Session Email Automation · Scoped May 6, 2026</div>
-            <div class="build-outcome">3 inputs → link-checked HubSpot draft in 15 minutes</div>
-          </div>
-          <div class="build-tags">
-            <span class="pill pill-quick">Quick win</span>
-            <span class="pill pill-reclaim">1–2h / week</span>
-          </div>
-        </div>
-        <div class="build-body" style="grid-template-columns: 1fr 1fr 1fr; margin-bottom:20px;">
-          <div>
-            <p class="col-label">Sub-build 1 · ~30 min</p>
-            <p class="col-body"><strong>Link validator.</strong> Script takes any URLs, tests each with a real HTTP request, returns PASS/FAIL + status code. Done = clean report pasteable into Slack.</p>
-          </div>
-          <div>
-            <p class="col-label">Sub-build 2 · ~1 hour</p>
-            <p class="col-body"><strong>Session content drafter.</strong> Claude reads slides URL + session metadata, outputs all 5 email sections. Feeds into existing <code>aibp-post-session-email</code> skill. Done = all sections populated, ready to push to HubSpot.</p>
-          </div>
-          <div>
-            <p class="col-label">Sub-build 3 · ~45 min</p>
-            <p class="col-body"><strong>Full flow.</strong> Wire 1 + 2 + existing email skill into one invocation. Done = 3 URLs in → reviewed, link-checked draft out. 15 min to send.</p>
-          </div>
-        </div>
-        <div class="build-footer" style="flex-direction:column; align-items:flex-start; gap:12px;">
-          <div>
-            <p class="col-label" style="margin-bottom:6px;">Starting prompt — paste into Claude Code</p>
-            <pre style="background:var(--surface2); border:1px solid var(--border); border-radius:4px; padding:14px 16px; font-size:12px; line-height:1.6; color:var(--text); overflow-x:auto; white-space:pre-wrap; margin:0;">Build a link validator script at /Users/christian/My-agents/check-links.py
-
-Takes URLs as command-line arguments. For each URL:
-1. Makes an HTTP GET request with a real browser User-Agent header
-2. Reports: URL · status code · PASS or FAIL
-3. FAIL conditions: non-200 status, connection error, timeout (5s), malformed URL
-4. Prints a summary: "X/Y links passed"
-
-Use concurrent requests (ThreadPoolExecutor, max 10 workers).
-Output clean enough to paste into Slack.</pre>
-          </div>
-          <div>
-            <p class="col-label" style="margin-bottom:6px;">Out of v1</p>
-            <p class="col-body" style="color:var(--text-sub);">Cam's recording edit · auto-sending · routing to Nick/Kristen · announcements content · HubSpot template selection</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <script>
     // ── Status ↔ column mapping ───────────────────────────────────────────
     const COL_TO_STATUS = {

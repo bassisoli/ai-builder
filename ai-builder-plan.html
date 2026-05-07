@@ -257,6 +257,15 @@
       color: var(--text-sub);
       border: 1px solid var(--border);
     }
+    .pill-shipped {
+      background: rgba(58,107,74,.12);
+      color: var(--forest);
+      border: 1px solid rgba(58,107,74,.3);
+    }
+    .pill-live {
+      background: var(--forest);
+      color: #fff;
+    }
 
     /* Sprint system cards */
     .sprint-grid {
@@ -607,6 +616,164 @@
     </div>
   </div>
 
+  <!-- ═══ SECTION · SPRINT 2 ═══ -->
+  <div class="section-muted" id="sprint2">
+    <div class="page-wrap">
+      <div class="section-header">
+        <p class="eyebrow">Sprint 2 · May 6, 2026</p>
+        <h2>What I Built</h2>
+      </div>
+      <hr class="section-divider" />
+
+      <!-- Kanban Dashboard -->
+      <div class="build-card">
+        <div class="build-header">
+          <div>
+            <div class="build-rank">#1 · Live Tool</div>
+            <div class="build-outcome">6 automation ideas tracked in a live drag-and-drop Kanban board</div>
+          </div>
+          <div class="build-tags">
+            <span class="pill pill-quick">Quick win</span>
+            <span class="pill pill-shipped">Shipped</span>
+          </div>
+        </div>
+        <div class="build-body">
+          <div>
+            <p class="col-label">What it is</p>
+            <p class="col-body">
+              Four-column Kanban board — Suggested, To Build, In Progress, Done.
+              Cards carry name, priority, and description. Drag to Done triggers a card glow,
+              confetti burst, and rave lights. State persists in Airtable — reload the page and
+              your board is exactly where you left it.
+            </p>
+          </div>
+          <div>
+            <p class="col-label">Live</p>
+            <p class="col-body">
+              <a href="https://ai-builder-three-kappa.vercel.app/ai-builder-dashboard.html" target="_blank">ai-builder-three-kappa.vercel.app/ai-builder-dashboard.html →</a><br /><br />
+              Cards: AIBP Session Reminders · Post-Session Email · Cohort Onboarding ·
+              AI Newsletter Digest · HubSpot Help Bot · B2B Suppression
+            </p>
+          </div>
+        </div>
+        <div class="build-footer">
+          <span class="pill pill-shipped">Shipped</span>
+        </div>
+      </div>
+
+      <!-- Airtable Backend -->
+      <div class="build-card">
+        <div class="build-header">
+          <div>
+            <div class="build-rank">#2 · Backend</div>
+            <div class="build-outcome">Dashboard state persists in Airtable — no localStorage, no JSON files</div>
+          </div>
+          <div class="build-tags">
+            <span class="pill pill-medium">Medium lift</span>
+            <span class="pill pill-shipped">Shipped</span>
+          </div>
+        </div>
+        <div class="build-body">
+          <div>
+            <p class="col-label">What it is</p>
+            <p class="col-body">
+              Airtable base (<strong>AI Automation Roadmap</strong>) with Name, Status, Priority,
+              Description, Submitted by, and Submitted at fields. Wired to the dashboard via a
+              Vercel serverless function at <code>/api/roadmap</code>. Env vars stored in Vercel —
+              no credentials in the repo.
+            </p>
+          </div>
+          <div>
+            <p class="col-label">How it works</p>
+            <p class="col-body">
+              <strong>GET /api/roadmap</strong> — fetches all records, maps Status to column.<br />
+              <strong>PATCH /api/roadmap</strong> — updates Status on card drop.<br /><br />
+              Drag a card to a new column → one API call → Airtable updated instantly.
+              Any device, any browser, same board.
+            </p>
+          </div>
+        </div>
+        <div class="build-footer">
+          <span class="pill pill-shipped">Shipped</span>
+        </div>
+      </div>
+
+      <!-- Automation Advisor Agent -->
+      <div class="build-card">
+        <div class="build-header">
+          <div>
+            <div class="build-rank">#3 · Agent</div>
+            <div class="build-outcome">60-second briefing from roadmap + session history — priorities, stalls, one automation to add</div>
+          </div>
+          <div class="build-tags">
+            <span class="pill pill-big">Big build</span>
+            <span class="pill pill-shipped">Shipped</span>
+          </div>
+        </div>
+        <div class="build-body">
+          <div>
+            <p class="col-label">What it does</p>
+            <p class="col-body">
+              Two parallel subagents run on every invocation: one fetches the Airtable roadmap and
+              surfaces priorities, stalls, and backlog cuts; the other scans recent file changes and
+              Claude Code session transcripts to find work done manually that could be automated.
+              A third interactive mode scopes any item into a full build plan in 5 questions.
+            </p>
+          </div>
+          <div>
+            <p class="col-label">How to use it</p>
+            <p class="col-body">
+              Say <strong>/automation-advisor</strong> in any Claude Code session to get the brief.<br />
+              Say <strong>"add to my roadmap"</strong> to write suggestions to Airtable.<br />
+              Say <strong>"scope it"</strong> to start a build plan interview for your top priority.
+            </p>
+          </div>
+        </div>
+        <div class="build-footer">
+          <span class="pill pill-shipped">Shipped</span>
+        </div>
+      </div>
+
+      <!-- Deployed to Vercel -->
+      <div class="build-card">
+        <div class="build-header">
+          <div>
+            <div class="build-rank">#4 · Deployment</div>
+            <div class="build-outcome">All three portfolio pages are live, publicly accessible, and Airtable-connected</div>
+          </div>
+          <div class="build-tags">
+            <span class="pill pill-quick">Quick win</span>
+            <span class="pill pill-shipped">Shipped</span>
+          </div>
+        </div>
+        <div class="build-body">
+          <div>
+            <p class="col-label">What shipped</p>
+            <p class="col-body">
+              Static HTML + <code>/api/roadmap</code> serverless function deployed via Vercel CLI.
+              GitHub repo: <a href="https://github.com/bassisoli/ai-builder" target="_blank">bassisoli/ai-builder →</a><br /><br />
+              AIRTABLE_TOKEN, AIRTABLE_BASE_ID, and AIRTABLE_TABLE_ID stored as Vercel
+              production env vars — not in the repo.
+            </p>
+          </div>
+          <div>
+            <p class="col-label">Live URLs</p>
+            <p class="col-body">
+              <a href="https://ai-builder-three-kappa.vercel.app/time-audit.html" target="_blank">Time Audit →</a><br />
+              <a href="https://ai-builder-three-kappa.vercel.app/ai-builder-plan.html" target="_blank">Automation Plan →</a><br />
+              <a href="https://ai-builder-three-kappa.vercel.app/ai-builder-dashboard.html" target="_blank">Kanban Dashboard →</a><br />
+              <a href="https://ai-builder-three-kappa.vercel.app/api/roadmap" target="_blank">API: /api/roadmap →</a>
+            </p>
+          </div>
+        </div>
+        <div class="build-footer">
+          <span class="pill pill-live">Live</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
   <!-- ═══ SECTION 4 · MY SYSTEM ═══ -->
   <div class="section-muted" id="system">
     <div class="page-wrap">
@@ -618,10 +785,10 @@
 
       <div class="sprint-grid">
 
-        <div class="sprint-card">
-          <div class="sprint-label">Sprint 2</div>
+        <div class="sprint-card" style="opacity:1; border-top: 2px solid var(--forest);">
+          <div class="sprint-label" style="color:var(--forest);">Sprint 2 · Shipped</div>
           <div class="sprint-name">Daily Advisor Agent + Deployed Roadmap Dashboard</div>
-          <p class="sprint-coming">Coming in Sprint 2</p>
+          <p class="sprint-coming" style="color:var(--forest); font-style:normal;">May 6, 2026</p>
         </div>
 
         <div class="sprint-card">
